@@ -52,6 +52,18 @@ def _validate_airport_code(db: Session, airport_code: str, field_name: str) -> N
     ):
         raise HTTPException(status_code=400, detail=f"{field_name} '{airport_code}' does not exist in Airport_Master.")
 
+def _validate_pet_policy(db: Session, hotel_code: int, pet_weight: float) -> None:
+    policy = db.execute(
+        text("SELECT Max_Weight_Lbs, Allowed_Pet_Types FROM Pet_Policies WHERE Hotel_Code = :hotel_code LIMIT 1"),
+        {"hotel_code": hotel_code}
+    ).fetchone()
+    if policy is None:
+        return  # No policy configured, allow by default
+    if pet_weight > policy.Max_Weight_Lbs:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Pet too heavy for this hotel. Max allowed: {policy.Max_Weight_Lbs} lbs. Your pet: {pet_weight} lbs."
+        )
 # ==========================================
 # ENDPOINTS (CRUD)
 # ==========================================
@@ -121,6 +133,8 @@ def create_booking(booking: BookingCreate, db: Session = Depends(get_db)):
 
     for hotel in booking.hotel_reservations:
         _validate_hotel_code(db, hotel.Hotel_Code)
+        if hotel.Pet_Weight_Lbs is not None:
+            _validate_pet_policy(db, hotel.Hotel_Code, hotel.Pet_Weight_Lbs)
         db.add(
             HotelReservation(
                 Booking_Id=db_booking.Booking_Id,

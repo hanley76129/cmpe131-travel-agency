@@ -15,7 +15,9 @@ class HotelReservationCreate(BaseModel):
     Check_Out_Date: date
     Check_Out_Time: Optional[str] = None
     Rate: Optional[float] = None
-
+    Pet_Type: Optional[str] = None
+    Pet_Weight_Lbs: Optional[float] = None
+    Pet_Size: Optional[str] = None
 
 class FlightReservationCreate(BaseModel):
     Airline_Code: str
@@ -36,6 +38,9 @@ class HotelReservationUpdate(BaseModel):
     Check_Out_Date: Optional[date] = None
     Check_Out_Time: Optional[str] = None
     Rate: Optional[float] = None
+    Pet_Type: Optional[str] = None
+    Pet_Weight_Lbs: Optional[float] = None
+    Pet_Size: Optional[str] = None
 
 
 class FlightReservationUpdate(BaseModel):

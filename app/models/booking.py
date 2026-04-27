@@ -41,6 +41,9 @@ class HotelReservation(Base):
     Check_Out_Date = Column(Date, nullable=False)
     Check_Out_Time = Column(String, nullable=True)
     Rate = Column(Float, nullable=True)
+    Pet_Type = Column(String, nullable=True)
+    Pet_Weight_Lbs = Column(Float, nullable=True)
+    Pet_Size = Column(String, nullable=True)
 
     booking = relationship("Booking", back_populates="hotel_reservations")
 
